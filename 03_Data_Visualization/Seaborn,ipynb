@@ -1,0 +1,1596 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "78a73f16",
+   "metadata": {},
+   "source": [
+    "# Seaborn — Complete Beginner-to-Intermediate Notes\n",
+    "\n",
+    "A practical Jupyter Notebook covering Seaborn for data visualization, Data Analytics and exploratory data analysis (EDA).\n",
+    "\n",
+    "**Topics:** Introduction, installation, datasets, figure setup, relational plots, categorical plots, distribution plots, regression plots, matrix plots, pair plots, styling, customization, saving figures, and a practical EDA mini-project.\n",
+    "\n",
+    "## How to use this notebook\n",
+    "\n",
+    "- Read the explanation before running each code cell.\n",
+    "- Run cells from top to bottom.\n",
+    "- Change the values and observe how the visualizations change.\n",
+    "- Seaborn builds on Matplotlib, so some examples use Matplotlib commands for additional customization."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d8171934",
+   "metadata": {},
+   "source": [
+    "## 1. What is Seaborn?\n",
+    "\n",
+    "**Seaborn** is a Python data visualization library built on top of Matplotlib. It provides a high-level interface for creating attractive and informative statistical graphics.\n",
+    "\n",
+    "### Why use Seaborn?\n",
+    "\n",
+    "- Create visualizations with less code.\n",
+    "- Explore relationships between variables.\n",
+    "- Compare categories and distributions.\n",
+    "- Visualize correlations using heatmaps.\n",
+    "- Add statistical summaries and regression trends.\n",
+    "- Work directly with Pandas DataFrames.\n",
+    "\n",
+    "### Seaborn and Matplotlib\n",
+    "\n",
+    "- **Matplotlib** provides flexible, lower-level plotting tools.\n",
+    "- **Seaborn** provides convenient statistical plotting functions and attractive default styles.\n",
+    "- Seaborn uses Matplotlib to draw and manage figures."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "2e255bc3",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Install Seaborn if it is not already installed:\n",
+    "# Run this command in your terminal or notebook:\n",
+    "# python -m pip install seaborn matplotlib pandas\n",
+    "\n",
+    "import seaborn as sns\n",
+    "import matplotlib.pyplot as plt\n",
+    "import pandas as pd\n",
+    "import numpy as np\n",
+    "\n",
+    "print(\"Seaborn version:\", sns.__version__)\n",
+    "print(\"Pandas version:\", pd.__version__)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "aa77009a",
+   "metadata": {},
+   "source": [
+    "## 2. Understanding the Seaborn workflow\n",
+    "\n",
+    "A common Seaborn workflow is:\n",
+    "\n",
+    "1. Import Seaborn, Pandas and Matplotlib.\n",
+    "2. Load or prepare a dataset.\n",
+    "3. Choose a plot based on the question.\n",
+    "4. Map columns to visual properties such as x, y, hue, size or style.\n",
+    "5. Customize the title, labels, legend and layout.\n",
+    "6. Display or save the chart.\n",
+    "\n",
+    "Many Seaborn functions accept a DataFrame through the `data` parameter. You can then refer to its columns by name."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "fd57c8e0",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Create a small sample DataFrame\n",
+    "sales = pd.DataFrame({\n",
+    "    \"Month\": [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\"],\n",
+    "    \"Revenue\": [12000, 15000, 13500, 18000, 21000, 19500],\n",
+    "    \"Orders\": [120, 145, 132, 170, 195, 188],\n",
+    "    \"Region\": [\"West\", \"East\", \"West\", \"East\", \"West\", \"East\"]\n",
+    "})\n",
+    "\n",
+    "sns.lineplot(data=sales, x=\"Month\", y=\"Revenue\")\n",
+    "plt.title(\"Monthly Revenue\")\n",
+    "plt.xlabel(\"Month\")\n",
+    "plt.ylabel(\"Revenue\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "158c2d29",
+   "metadata": {},
+   "source": [
+    "## 3. Loading built-in Seaborn datasets\n",
+    "\n",
+    "Seaborn includes sample datasets that are useful for learning and practice. Common examples include:\n",
+    "\n",
+    "- `tips`: restaurant bills and tips.\n",
+    "- `titanic`: passenger information from the Titanic.\n",
+    "- `penguins`: measurements of penguins.\n",
+    "- `flights`: monthly passenger counts.\n",
+    "- `iris`: flower measurements and species.\n",
+    "\n",
+    "The `load_dataset()` function may need an internet connection the first time a dataset is downloaded. If downloading is unavailable, use your own CSV file or create a sample DataFrame."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "4755e022",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Load the tips dataset\n",
+    "tips = sns.load_dataset(\"tips\")\n",
+    "\n",
+    "print(tips.head())\n",
+    "print(tips.shape)\n",
+    "print(tips.info())\n",
+    "print(tips.describe(include=\"all\"))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "d54c8686",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Load other commonly used datasets when needed\n",
+    "penguins = sns.load_dataset(\"penguins\")\n",
+    "flights = sns.load_dataset(\"flights\")\n",
+    "iris = sns.load_dataset(\"iris\")\n",
+    "\n",
+    "print(\"Penguins:\", penguins.shape)\n",
+    "print(\"Flights:\", flights.shape)\n",
+    "print(\"Iris:\", iris.shape)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e035e4b4",
+   "metadata": {},
+   "source": [
+    "## 4. Figure size and basic plot customization\n",
+    "\n",
+    "Seaborn functions such as `scatterplot()` and `histplot()` draw on Matplotlib axes. Use `plt.figure()` to set a figure size for axes-level plots.\n",
+    "\n",
+    "Useful Matplotlib commands:\n",
+    "\n",
+    "- `plt.figure(figsize=(width, height))`\n",
+    "- `plt.title()` sets a title.\n",
+    "- `plt.xlabel()` and `plt.ylabel()` set axis labels.\n",
+    "- `plt.xticks(rotation=...)` rotates tick labels.\n",
+    "- `plt.tight_layout()` adjusts spacing.\n",
+    "- `plt.show()` displays the figure."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8f4d4abd",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.scatterplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill vs Tip\")\n",
+    "plt.xlabel(\"Total Bill\")\n",
+    "plt.ylabel(\"Tip\")\n",
+    "plt.tight_layout()\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4cce3fff",
+   "metadata": {},
+   "source": [
+    "## 5. Understanding Seaborn plot types\n",
+    "\n",
+    "Seaborn plots can be grouped by the type of question they help answer.\n",
+    "\n",
+    "| Plot family | Common functions | Useful for |\n",
+    "|---|---|---|\n",
+    "| Relational | `scatterplot()`, `lineplot()` | Relationships and trends |\n",
+    "| Categorical | `barplot()`, `countplot()`, `boxplot()`, `violinplot()` | Comparing categories |\n",
+    "| Distribution | `histplot()`, `kdeplot()`, `ecdfplot()` | Understanding distributions |\n",
+    "| Regression | `regplot()`, `lmplot()` | Exploring trends and linear relationships |\n",
+    "| Matrix | `heatmap()`, `clustermap()` | Correlation and matrix patterns |\n",
+    "| Multi-variable | `pairplot()`, `jointplot()` | Exploring several variable relationships |"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "f7bb49aa",
+   "metadata": {},
+   "source": [
+    "## 6. Scatter Plot\n",
+    "\n",
+    "A **scatter plot** displays the relationship between two numerical variables. Each point represents one observation.\n",
+    "\n",
+    "Use `hue` to distinguish groups with different colours, `style` to use different marker shapes, and `size` to vary marker size."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5dbc587b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.scatterplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Scatter Plot: Total Bill vs Tip\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "a18dc4ed",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.scatterplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    hue=\"day\",\n",
+    "    style=\"time\",\n",
+    "    size=\"size\",\n",
+    "    sizes=(30, 150)\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Bill and Tip by Day and Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "3b8da0b1",
+   "metadata": {},
+   "source": [
+    "## 7. Line Plot\n",
+    "\n",
+    "A **line plot** is useful for showing trends, especially when the x-axis represents time or an ordered variable.\n",
+    "\n",
+    "By default, `lineplot()` can estimate a central tendency and display an uncertainty interval when there are repeated observations for an x value. Use `errorbar=None` when you want to show the raw line without an interval."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "aef62fda",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "flights = sns.load_dataset(\"flights\")\n",
+    "\n",
+    "plt.figure(figsize=(10, 5))\n",
+    "\n",
+    "sns.lineplot(\n",
+    "    data=flights,\n",
+    "    x=\"year\",\n",
+    "    y=\"passengers\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Passengers Over Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "1fd2cf27",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Compare multiple lines using hue\n",
+    "sns.lineplot(\n",
+    "    data=flights,\n",
+    "    x=\"year\",\n",
+    "    y=\"passengers\",\n",
+    "    hue=\"month\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Passenger Trends by Month\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "bddced6c",
+   "metadata": {},
+   "source": [
+    "## 8. Bar Plot\n",
+    "\n",
+    "A **bar plot** displays a summary statistic for each category. By default, `barplot()` estimates the mean of the numerical variable for each category.\n",
+    "\n",
+    "Use `estimator` to choose a different summary function. In current Seaborn versions, use `errorbar=None` to hide uncertainty intervals."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "e168864c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.barplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Average Total Bill by Day\")\n",
+    "plt.xlabel(\"Day\")\n",
+    "plt.ylabel(\"Average Total Bill\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "dc7390c0",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Use the median instead of the mean\n",
+    "sns.barplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    estimator=\"median\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Median Total Bill by Day\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4f47f711",
+   "metadata": {},
+   "source": [
+    "## 9. Count Plot\n",
+    "\n",
+    "A **count plot** shows how many observations belong to each category. It is useful for checking category frequency.\n",
+    "\n",
+    "Unlike `barplot()`, `countplot()` counts observations rather than summarising a separate numerical column."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ef57d32e",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.countplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Number of Records by Day\")\n",
+    "plt.xlabel(\"Day\")\n",
+    "plt.ylabel(\"Count\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "24440e99",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.countplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    hue=\"sex\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Count by Day and Sex\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "6b14bb26",
+   "metadata": {},
+   "source": [
+    "## 10. Histogram\n",
+    "\n",
+    "A **histogram** groups numerical values into bins and shows how many observations fall into each bin. It helps reveal the shape, spread and skew of a distribution.\n",
+    "\n",
+    "Important parameters:\n",
+    "- `bins`: number or boundaries of bins.\n",
+    "- `kde=True`: overlays a kernel density estimate.\n",
+    "- `stat`: controls whether the y-axis shows counts, frequency, probability or density."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "a0e67fcb",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.histplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    bins=20\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Distribution of Total Bills\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "d04bca8f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.histplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    bins=20,\n",
+    "    kde=True,\n",
+    "    hue=\"time\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill Distribution by Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b8af846b",
+   "metadata": {},
+   "source": [
+    "## 11. KDE Plot\n",
+    "\n",
+    "A **Kernel Density Estimate (KDE) plot** is a smoothed estimate of a numerical variable's distribution. It is similar to a smoothed histogram.\n",
+    "\n",
+    "KDE curves are useful for comparing distribution shapes, but their appearance depends on the bandwidth. They should not be interpreted as exact counts."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "2cae9b3f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.kdeplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    fill=True\n",
+    ")\n",
+    "\n",
+    "plt.title(\"KDE Plot of Total Bills\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "3c6bc166",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.kdeplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    hue=\"time\",\n",
+    "    fill=False\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill Density by Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "802612b4",
+   "metadata": {},
+   "source": [
+    "## 12. Box Plot\n",
+    "\n",
+    "A **box plot** summarises a numerical distribution using:\n",
+    "\n",
+    "- Median: the line inside the box.\n",
+    "- Lower and upper quartiles: the box boundaries.\n",
+    "- Whiskers: extend to values within the plot's whisker rule.\n",
+    "- Points beyond the whiskers: potential outliers under that rule.\n",
+    "\n",
+    "Box plots are useful for comparing spread and medians across categories."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8b0ea780",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.boxplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill Distribution by Day\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "33cbbdee",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.boxplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    hue=\"sex\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bills by Day and Sex\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "5bb75bd0",
+   "metadata": {},
+   "source": [
+    "## 13. Violin Plot\n",
+    "\n",
+    "A **violin plot** combines aspects of a box plot and a KDE plot. Its width represents the estimated density of observations at different values.\n",
+    "\n",
+    "Use violin plots when you want to compare both the distribution shape and spread across categories."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "38ea8c35",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.violinplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Violin Plot of Total Bills by Day\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ee1ba451",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.violinplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    hue=\"sex\",\n",
+    "    split=True\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill Distribution by Day and Sex\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "32fa3d64",
+   "metadata": {},
+   "source": [
+    "## 14. Strip Plot and Swarm Plot\n",
+    "\n",
+    "A **strip plot** displays individual observations as points, often with a small amount of jitter to reduce overlap.\n",
+    "\n",
+    "A **swarm plot** adjusts point positions to reduce overlap while keeping the categorical grouping.\n",
+    "\n",
+    "These plots are helpful when you want to see the individual observations rather than only a summary."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "fe64e703",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.stripplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    jitter=True\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Individual Total Bills by Day\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "55417315",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.swarmplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    size=3\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Swarm Plot of Total Bills by Day\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c00c2f9c",
+   "metadata": {},
+   "source": [
+    "## 15. Regression Plot\n",
+    "\n",
+    "A **regression plot** displays the relationship between two numerical variables and can add a fitted regression line with a confidence interval.\n",
+    "\n",
+    "`regplot()` works with a DataFrame or arrays. It is useful for visual exploration, but a visible relationship does not prove causation."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5e067fd5",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.regplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Regression: Total Bill vs Tip\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "3381e438",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# lmplot supports faceting by a categorical variable\n",
+    "sns.lmplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    hue=\"sex\",\n",
+    "    height=5,\n",
+    "    aspect=1.3\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Bill and Tip Relationship by Sex\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "04170e5b",
+   "metadata": {},
+   "source": [
+    "## 16. Heatmap\n",
+    "\n",
+    "A **heatmap** represents values in a matrix using colours. It is commonly used to visualise correlation matrices.\n",
+    "\n",
+    "Correlation values range from -1 to +1:\n",
+    "- Close to +1: strong positive linear association.\n",
+    "- Close to -1: strong negative linear association.\n",
+    "- Close to 0: weak linear association.\n",
+    "\n",
+    "Correlation does not prove causation. Also, correlation measures can miss non-linear relationships."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ed7b9740",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Select numeric columns and calculate their correlation\n",
+    "numeric_tips = tips.select_dtypes(include=\"number\")\n",
+    "correlation = numeric_tips.corr()\n",
+    "\n",
+    "plt.figure(figsize=(8, 6))\n",
+    "\n",
+    "sns.heatmap(\n",
+    "    correlation,\n",
+    "    annot=True,\n",
+    "    cmap=\"coolwarm\",\n",
+    "    fmt=\".2f\",\n",
+    "    linewidths=0.5\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Correlation Heatmap\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c5607b0d",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Mask the upper triangle to show only one half of the matrix\n",
+    "mask = np.triu(np.ones_like(correlation, dtype=bool))\n",
+    "\n",
+    "sns.heatmap(\n",
+    "    correlation,\n",
+    "    mask=mask,\n",
+    "    annot=True,\n",
+    "    cmap=\"vlag\",\n",
+    "    center=0,\n",
+    "    fmt=\".2f\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Lower-Triangle Correlation Heatmap\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "cbfce736",
+   "metadata": {},
+   "source": [
+    "## 17. Pair Plot\n",
+    "\n",
+    "A **pair plot** creates a grid of plots to compare pairs of numerical variables. The diagonal shows each variable's distribution, while the other cells show pairwise relationships.\n",
+    "\n",
+    "Use `hue` to compare groups. Pair plots can become crowded with large datasets or many variables, so select a useful subset."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "9708b135",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "iris = sns.load_dataset(\"iris\")\n",
+    "\n",
+    "sns.pairplot(\n",
+    "    data=iris,\n",
+    "    hue=\"species\",\n",
+    "    diag_kind=\"hist\"\n",
+    ")\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4722d501",
+   "metadata": {},
+   "source": [
+    "## 18. Joint Plot\n",
+    "\n",
+    "A **joint plot** combines a plot of two variables with their individual distributions along the margins.\n",
+    "\n",
+    "Common kinds include:\n",
+    "- `scatter`: scatter plot with marginal distributions.\n",
+    "- `reg`: regression plot with marginal distributions.\n",
+    "- `kde`: density plot.\n",
+    "- `hex`: hexagonal binning for dense data."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "62325bb1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.jointplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    kind=\"scatter\"\n",
+    ")\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "4fd2c499",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.jointplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    kind=\"reg\"\n",
+    ")\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a057605d",
+   "metadata": {},
+   "source": [
+    "## 19. PairGrid and FacetGrid\n",
+    "\n",
+    "Seaborn's grid objects help build multi-panel visualizations.\n",
+    "\n",
+    "- `PairGrid` gives more control over pairwise relationships than `pairplot()`.\n",
+    "- `FacetGrid` creates a grid of plots based on one or more categorical variables.\n",
+    "\n",
+    "These are useful when the same analysis needs to be repeated across groups."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "6fba5bbf",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "g = sns.FacetGrid(tips, col=\"time\", row=\"sex\", height=3)\n",
+    "g.map_dataframe(sns.scatterplot, x=\"total_bill\", y=\"tip\")\n",
+    "g.set_axis_labels(\"Total Bill\", \"Tip\")\n",
+    "g.set_titles(row_template=\"{row_name}\", col_template=\"{col_name}\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5e3330e4",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "g = sns.PairGrid(iris, hue=\"species\")\n",
+    "g.map_diag(sns.histplot)\n",
+    "g.map_offdiag(sns.scatterplot)\n",
+    "g.add_legend()\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4f4f5afa",
+   "metadata": {},
+   "source": [
+    "## 20. Seaborn themes and styles\n",
+    "\n",
+    "Seaborn provides themes that control the overall appearance of plots.\n",
+    "\n",
+    "Common styles:\n",
+    "- `darkgrid`\n",
+    "- `whitegrid`\n",
+    "- `dark`\n",
+    "- `white`\n",
+    "- `ticks`\n",
+    "\n",
+    "Use `sns.set_theme()` to set a theme for subsequent plots."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "80d1d6a1",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.set_theme(style=\"whitegrid\", palette=\"deep\")\n",
+    "\n",
+    "sns.scatterplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    hue=\"day\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Scatter Plot with White Grid Theme\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "caabdd2a",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Change theme and context\n",
+    "sns.set_theme(\n",
+    "    style=\"darkgrid\",\n",
+    "    context=\"notebook\",\n",
+    "    palette=\"muted\"\n",
+    ")\n",
+    "\n",
+    "sns.boxplot(data=tips, x=\"day\", y=\"total_bill\")\n",
+    "plt.title(\"Box Plot with Dark Grid Theme\")\n",
+    "plt.show()\n",
+    "\n",
+    "# Reset to Seaborn's default theme\n",
+    "sns.set_theme()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "2cd4e022",
+   "metadata": {},
+   "source": [
+    "## 21. Colour palettes\n",
+    "\n",
+    "Palettes control the colours used to represent categories or values.\n",
+    "\n",
+    "Common palette names include:\n",
+    "- `deep`\n",
+    "- `muted`\n",
+    "- `bright`\n",
+    "- `pastel`\n",
+    "- `dark`\n",
+    "- `colorblind`\n",
+    "\n",
+    "You can preview a palette using `sns.color_palette()`."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "837cb268",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.palplot(sns.color_palette(\"pastel\"))\n",
+    "plt.title(\"Pastel Palette\")\n",
+    "plt.show()\n",
+    "\n",
+    "sns.palplot(sns.color_palette(\"colorblind\"))\n",
+    "plt.title(\"Colorblind-Friendly Palette\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "82de605d",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.barplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"total_bill\",\n",
+    "    hue=\"sex\",\n",
+    "    palette=\"Set2\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Bar Plot with a Custom Palette\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "af9182f5",
+   "metadata": {},
+   "source": [
+    "## 22. Using `hue`, `style`, `size` and `col`\n",
+    "\n",
+    "These parameters add more information to a visualization.\n",
+    "\n",
+    "- `hue`: maps a variable to colour.\n",
+    "- `style`: maps a variable to marker or line style.\n",
+    "- `size`: maps a variable to marker size or line width.\n",
+    "- `col` and `row`: create separate panels by category in figure-level functions.\n",
+    "\n",
+    "Avoid adding too many encodings at once, because a chart can become difficult to read."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "7fdf3b6f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sns.relplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    hue=\"day\",\n",
+    "    style=\"time\",\n",
+    "    size=\"size\",\n",
+    "    col=\"sex\",\n",
+    "    kind=\"scatter\",\n",
+    "    height=4\n",
+    ")\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a7eed548",
+   "metadata": {},
+   "source": [
+    "## 23. Working with missing values before plotting\n",
+    "\n",
+    "Missing values can affect charts and statistical summaries. Inspect missing values before creating visualizations.\n",
+    "\n",
+    "Useful Pandas methods:\n",
+    "- `isna().sum()` counts missing values by column.\n",
+    "- `dropna()` removes rows with missing values.\n",
+    "- `fillna()` replaces missing values.\n",
+    "\n",
+    "Do not automatically remove or fill missing values without considering what they represent."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "e3a8f6c0",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "sample = pd.DataFrame({\n",
+    "    \"Age\": [20, 21, np.nan, 24, 25],\n",
+    "    \"Score\": [78, np.nan, 88, 91, 85],\n",
+    "    \"Group\": [\"A\", \"A\", \"B\", \"B\", \"B\"]\n",
+    "})\n",
+    "\n",
+    "print(sample.isna().sum())\n",
+    "\n",
+    "sns.scatterplot(data=sample, x=\"Age\", y=\"Score\", hue=\"Group\")\n",
+    "plt.title(\"Sample Data with Missing Values\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "2e666f0b",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "clean_sample = sample.dropna()\n",
+    "\n",
+    "sns.scatterplot(\n",
+    "    data=clean_sample,\n",
+    "    x=\"Age\",\n",
+    "    y=\"Score\",\n",
+    "    hue=\"Group\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Scatter Plot After Dropping Missing Rows\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a205eb23",
+   "metadata": {},
+   "source": [
+    "## 24. Saving Seaborn visualizations\n",
+    "\n",
+    "Seaborn plots are Matplotlib figures, so you can save them using `plt.savefig()`.\n",
+    "\n",
+    "Common formats include PNG, JPG and PDF.\n",
+    "\n",
+    "Use `bbox_inches=\"tight\"` to reduce unnecessary whitespace. Save the figure before calling `plt.show()` in many notebook workflows."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "a06151eb",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.histplot(data=tips, x=\"total_bill\", kde=True)\n",
+    "\n",
+    "plt.title(\"Total Bill Distribution\")\n",
+    "plt.savefig(\n",
+    "    \"total_bill_distribution.png\",\n",
+    "    dpi=300,\n",
+    "    bbox_inches=\"tight\"\n",
+    ")\n",
+    "\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "daf7fa4c",
+   "metadata": {},
+   "source": [
+    "## 25. Choosing the right chart\n",
+    "\n",
+    "| Your question | Useful chart |\n",
+    "|---|---|\n",
+    "| How are two numerical variables related? | Scatter plot |\n",
+    "| How does a value change over time? | Line plot |\n",
+    "| What is the average value by category? | Bar plot |\n",
+    "| How many observations are in each category? | Count plot |\n",
+    "| What is the shape of a numerical distribution? | Histogram or KDE |\n",
+    "| How do distributions compare across groups? | Box plot or violin plot |\n",
+    "| Are numerical variables correlated? | Heatmap |\n",
+    "| How do many numerical variables relate? | Pair plot |\n",
+    "| Is there a possible linear trend? | Regression plot |\n",
+    "| Where are observations concentrated in two dimensions? | Joint plot or hex plot |\n",
+    "\n",
+    "Choose a chart based on the question and the data types, not only on appearance."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e1b5259c",
+   "metadata": {},
+   "source": [
+    "## 26. Practical mini-project: Restaurant Tips Exploratory Data Analysis\n",
+    "\n",
+    "In this mini-project, use the built-in `tips` dataset to explore restaurant bills, tips, party sizes, days and meal times.\n",
+    "\n",
+    "### Project objectives\n",
+    "\n",
+    "1. Inspect the dataset.\n",
+    "2. Check missing values and data types.\n",
+    "3. Explore the distribution of bills and tips.\n",
+    "4. Compare average tips by day.\n",
+    "5. Explore the relationship between bills and tips.\n",
+    "6. Compare total bills across meal times.\n",
+    "7. Visualise numerical correlations.\n",
+    "8. Write a few observations based on the charts."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "0a86500c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Load and inspect the dataset\n",
+    "tips = sns.load_dataset(\"tips\")\n",
+    "\n",
+    "print(tips.head())\n",
+    "print(\"Rows and columns:\", tips.shape)\n",
+    "print(tips.dtypes)\n",
+    "print(\"Missing values:\")\n",
+    "print(tips.isna().sum())"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "dca8d408",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 1. Distribution of total bills and tips\n",
+    "fig, axes = plt.subplots(1, 2, figsize=(12, 4))\n",
+    "\n",
+    "sns.histplot(data=tips, x=\"total_bill\", kde=True, ax=axes[0])\n",
+    "axes[0].set_title(\"Distribution of Total Bills\")\n",
+    "\n",
+    "sns.histplot(data=tips, x=\"tip\", kde=True, ax=axes[1])\n",
+    "axes[1].set_title(\"Distribution of Tips\")\n",
+    "\n",
+    "plt.tight_layout()\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "e7be0ca5",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 2. Average tip by day\n",
+    "plt.figure(figsize=(8, 5))\n",
+    "\n",
+    "sns.barplot(\n",
+    "    data=tips,\n",
+    "    x=\"day\",\n",
+    "    y=\"tip\",\n",
+    "    estimator=\"mean\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Average Tip by Day\")\n",
+    "plt.xlabel(\"Day\")\n",
+    "plt.ylabel(\"Average Tip\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "bb0de7b0",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 3. Relationship between total bill and tip\n",
+    "sns.scatterplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    hue=\"time\",\n",
+    "    style=\"sex\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill vs Tip\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "33a37c59",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 4. Compare bills across meal times\n",
+    "sns.boxplot(\n",
+    "    data=tips,\n",
+    "    x=\"time\",\n",
+    "    y=\"total_bill\",\n",
+    "    hue=\"time\",\n",
+    "    legend=False\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Total Bill by Meal Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "0b531548",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 5. Correlation heatmap\n",
+    "numeric_data = tips.select_dtypes(include=\"number\")\n",
+    "corr = numeric_data.corr()\n",
+    "\n",
+    "sns.heatmap(\n",
+    "    corr,\n",
+    "    annot=True,\n",
+    "    cmap=\"coolwarm\",\n",
+    "    center=0,\n",
+    "    fmt=\".2f\"\n",
+    ")\n",
+    "\n",
+    "plt.title(\"Correlation Between Numeric Variables\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "15a4f571",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 6. Summary by day\n",
+    "daily_summary = tips.groupby(\"day\", observed=True).agg(\n",
+    "    Average_Bill=(\"total_bill\", \"mean\"),\n",
+    "    Average_Tip=(\"tip\", \"mean\"),\n",
+    "    Total_Bills=(\"total_bill\", \"count\")\n",
+    ")\n",
+    "\n",
+    "print(daily_summary)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1fb4c01a",
+   "metadata": {},
+   "source": [
+    "### Write your observations\n",
+    "\n",
+    "After running the project, answer these questions in your own words:\n",
+    "\n",
+    "1. Which day has the highest average tip?\n",
+    "2. Does the tip generally increase as the total bill increases?\n",
+    "3. How does the distribution of bills differ between lunch and dinner?\n",
+    "4. Which numerical variables show the strongest positive association?\n",
+    "5. What limitations should you remember before making conclusions from this sample?\n",
+    "\n",
+    "Do not assume that a relationship shown in a chart proves that one variable causes another."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "1fb559eb",
+   "metadata": {},
+   "source": [
+    "## 27. Practice exercises\n",
+    "\n",
+    "Use the `tips` dataset to solve these questions.\n",
+    "\n",
+    "1. Create a histogram of the `size` column.\n",
+    "2. Create a count plot showing the number of records for each `time`.\n",
+    "3. Create a scatter plot of `total_bill` against `tip`.\n",
+    "4. Use `hue=\"smoker\"` to compare smokers and non-smokers in a scatter plot.\n",
+    "5. Create a box plot of `tip` by `day`.\n",
+    "6. Create a violin plot of `total_bill` by `time`.\n",
+    "7. Create a bar plot of average `total_bill` by `sex`.\n",
+    "8. Create a heatmap of the numeric columns' correlation matrix.\n",
+    "9. Create a pair plot using `total_bill`, `tip` and `size`.\n",
+    "10. Save one of your plots as a PNG file.\n",
+    "\n",
+    "Try the exercises before checking the solutions."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e1c8120a",
+   "metadata": {},
+   "source": [
+    "## 28. Practice exercise solutions\n",
+    "\n",
+    "Run the following cells after attempting the exercises yourself."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "f0393beb",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 1. Histogram of party size\n",
+    "sns.histplot(data=tips, x=\"size\", discrete=True)\n",
+    "plt.title(\"Party Size Distribution\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "ab121ee4",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 2. Count plot by meal time\n",
+    "sns.countplot(data=tips, x=\"time\")\n",
+    "plt.title(\"Records by Meal Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "a642ea79",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 3 and 4. Scatter plot, with smoker category\n",
+    "sns.scatterplot(\n",
+    "    data=tips,\n",
+    "    x=\"total_bill\",\n",
+    "    y=\"tip\",\n",
+    "    hue=\"smoker\"\n",
+    ")\n",
+    "plt.title(\"Total Bill vs Tip by Smoking Status\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "5ece2708",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 5. Box plot of tip by day\n",
+    "sns.boxplot(data=tips, x=\"day\", y=\"tip\")\n",
+    "plt.title(\"Tip Distribution by Day\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "6ba2cb9e",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 6. Violin plot of total bill by time\n",
+    "sns.violinplot(data=tips, x=\"time\", y=\"total_bill\")\n",
+    "plt.title(\"Total Bill by Meal Time\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "49ea9115",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 7. Average total bill by sex\n",
+    "sns.barplot(\n",
+    "    data=tips,\n",
+    "    x=\"sex\",\n",
+    "    y=\"total_bill\",\n",
+    "    errorbar=None\n",
+    ")\n",
+    "plt.title(\"Average Total Bill by Sex\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "1fa710aa",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 8. Correlation heatmap\n",
+    "corr = tips.select_dtypes(include=\"number\").corr()\n",
+    "sns.heatmap(corr, annot=True, cmap=\"coolwarm\", center=0)\n",
+    "plt.title(\"Tips Dataset Correlation\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "bec53955",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 9. Pair plot\n",
+    "sns.pairplot(\n",
+    "    data=tips,\n",
+    "    vars=[\"total_bill\", \"tip\", \"size\"],\n",
+    "    hue=\"sex\"\n",
+    ")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "7f556d8f",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# 10. Save a plot\n",
+    "sns.histplot(data=tips, x=\"total_bill\", kde=True)\n",
+    "plt.title(\"Total Bill Distribution\")\n",
+    "plt.savefig(\"tips_histogram.png\", dpi=300, bbox_inches=\"tight\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "5f9f0a6b",
+   "metadata": {},
+   "source": [
+    "## 29. Quick revision sheet\n",
+    "\n",
+    "| Function / concept | Purpose |\n",
+    "|---|---|\n",
+    "| `sns.load_dataset(\"tips\")` | Load a sample dataset |\n",
+    "| `sns.scatterplot()` | Show relationships between two variables |\n",
+    "| `sns.lineplot()` | Show trends |\n",
+    "| `sns.barplot()` | Compare a summary statistic across categories |\n",
+    "| `sns.countplot()` | Count category observations |\n",
+    "| `sns.histplot()` | Show a numerical distribution using bins |\n",
+    "| `sns.kdeplot()` | Show a smoothed density estimate |\n",
+    "| `sns.boxplot()` | Compare medians, spread and potential outliers |\n",
+    "| `sns.violinplot()` | Compare distribution shapes |\n",
+    "| `sns.stripplot()` | Show individual observations |\n",
+    "| `sns.swarmplot()` | Show individual observations with reduced overlap |\n",
+    "| `sns.regplot()` | Show a fitted regression trend |\n",
+    "| `sns.heatmap()` | Visualise matrix values |\n",
+    "| `sns.pairplot()` | Compare pairs of numerical variables |\n",
+    "| `sns.jointplot()` | Show a bivariate plot with marginal distributions |\n",
+    "| `sns.set_theme()` | Set plot appearance |\n",
+    "| `sns.color_palette()` | Get a colour palette |\n",
+    "| `plt.figure(figsize=(8, 5))` | Set figure dimensions |\n",
+    "| `plt.title()` | Set a title |\n",
+    "| `plt.xlabel()` / `plt.ylabel()` | Set axis labels |\n",
+    "| `plt.tight_layout()` | Adjust spacing |\n",
+    "| `plt.savefig()` | Save a plot |\n",
+    "| `plt.show()` | Display a plot |\n",
+    "\n",
+    "### Final learning tip\n",
+    "\n",
+    "Practise choosing charts based on the question you want to answer. For data analytics, a strong visualization is not just attractive: it should make a pattern, comparison or limitation easier to understand."
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
