@@ -291,6 +291,3 @@ See the [LICENSE](LICENSE) file for more information.
 <p align="center">
   <strong>Learn. Practise. Explore. Build.</strong>
 </p>
-
-  Made with Python and a passion for continuous learning.
-</p>
